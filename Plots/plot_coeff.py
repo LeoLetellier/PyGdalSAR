@@ -10,7 +10,7 @@ plot_dates.py
 -------------
 
 
-Usage: plot_dates.py <datefile> [--ncoeffs=<n>] [--zeros]
+Usage: plot_dates.py <datefile> [--ncoeffs=<n>] [--ref=<r>]
 plot_dates.py  -h | --help
 
 Options:
@@ -34,7 +34,7 @@ def load_coeff(file, ncoeffs):
     return d, d_dt, coeffs
 
 
-def show_ts(d_dt, coeffs, show_zero=False):
+def show_ts(d_dt, coeffs, ref=False):
     fig, axs = plt.subplots(1, len(coeffs))
     if type(axs) is not list:
         axs = [axs]
@@ -43,11 +43,11 @@ def show_ts(d_dt, coeffs, show_zero=False):
         ax.plot(d_dt, coeffs[i], "-o")
         ax.set_xlabel("Date")
         ax.set_ylabel(f"Coefficient {i + 1}")
-        if show_zero:
-            ax.axhline(0, color='k')
+        if ref is not None:
+            ax.axhline(ref, color='k')
 
 
-def show_yearly_ts(d_dt, coeffs, show_zero=False, cmap=cmc.navia):
+def show_yearly_ts(d_dt, coeffs, ref=False, cmap=cmc.navia):
     fig, axs = plt.subplots(1, len(coeffs))
     if type(axs) is not list:
         axs = [axs]
@@ -69,8 +69,8 @@ def show_yearly_ts(d_dt, coeffs, show_zero=False, cmap=cmc.navia):
             )
             ax.set_xlabel("Yearly Date")
             ax.set_ylabel(f"Coefficient {i + 1}")
-        if show_zero:
-            ax.axhline(0, color='k')
+        if ref is not None:
+            ax.axhline(ref, color='k')
         ax.xaxis.set_major_locator(mdates.MonthLocator())
         ax.xaxis.set_major_formatter(mdates.DateFormatter('%b'))
         ax.legend(title='Year', loc='best')
@@ -82,10 +82,10 @@ if __name__ == "__main__":
     file = arguments["<datefile>"]
     ncoeffs = arguments["--ncoeffs"]
     ncoeffs = int(ncoeffs) if ncoeffs is not None else 1
-    show_zero = arguments["--zeros"]
+    ref = float(arguments["--ref"]) if arguments["--ref"] is not None else None
 
     d, d_dt, coeffs = load_coeff(file, ncoeffs)
 
-    show_ts(d_dt, coeffs, show_zero=show_zero)
-    show_yearly_ts(d_dt, coeffs, show_zero=show_zero)
+    show_ts(d_dt, coeffs, ref=ref)
+    show_yearly_ts(d_dt, coeffs, ref=ref)
     plt.show()
