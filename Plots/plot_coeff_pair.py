@@ -8,7 +8,7 @@
 plot_dates.py
 -------------
 
-Usage: plot_dates.py <datefile> [--ncoeff=<n>] [--vmin=<vmin>] [--vmax=<vmax>] [--cpt=<cpt>] [--name=<name>] [--period=<d,d>]
+Usage: plot_dates.py <datefile> [--ncoeff=<n>] [--vmin=<vmin>] [--vmax=<vmax>] [--cpt=<cpt>] [--name=<name>] [--period=<d,d>] [--reverse]
        plot_dates.py  -h | --help
 
 Options:
@@ -51,7 +51,7 @@ def _in_period(d, mmdd_start, mmdd_end):
 
 
 
-def show_pair_coeff(d1_dt, d2_dt, coeff, cpt, vmin=None, vmax=None, period=None):
+def show_pair_coeff(d1_dt, d2_dt, coeff, cpt, vmin=None, vmax=None, period=None, reverse_period=False):
     """
     pimped by claude code sonnet for fancy indexing.
     period : list of two datetime objects with month/day only (year ignored),
@@ -146,7 +146,9 @@ def show_pair_coeff(d1_dt, d2_dt, coeff, cpt, vmin=None, vmax=None, period=None)
         for j, d1 in enumerate(unique_d1):
             for i, lag in enumerate(unique_lags):
                 d2_candidate = d1 + timedelta(days=lag)
-                period_mask[i, j] = _in_period(d2_candidate, mmdd_start, mmdd_end)
+                period_mask[i, j] = _in_period(d2_candidate, mmdd_start, mmdd_end) or _in_period(d1, mmdd_start, mmdd_end)
+                if reverse_period:
+                    period_mask[i, j] = not period_mask[i, j]
 
         # --- 1. Desaturate outside: grey semi-transparent overlay ---
         # Grey desaturation overlay: build an explicit RGBA array so every
@@ -221,10 +223,11 @@ if __name__ == "__main__":
     period = arguments["--period"]
     if period is not None:
         period = [datetime.strptime(k, "%m%d") for k in period.split(",", 2)]
+    reverse_period = arguments["--reverse"]
 
     d1, d1_dt, d2, d2_dt, coeff = load_coeff_pair(file, ncoeff)
 
-    show_pair_coeff(d1_dt, d2_dt, coeff, cpt=cpt, vmin=vmin, vmax=vmax, period=period)
+    show_pair_coeff(d1_dt, d2_dt, coeff, cpt=cpt, vmin=vmin, vmax=vmax, period=period, reverse_period=reverse_period)
 
     add_name = "" if name is None else f": {name}"
     plt.title("Heatcoeff" + add_name, fontsize=12, fontweight="bold")
